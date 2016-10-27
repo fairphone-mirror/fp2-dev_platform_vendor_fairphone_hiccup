@@ -1,0 +1,42 @@
+type hiccupd, domain;
+type hiccupd_exec, exec_type, file_type;
+
+# Allow for transition from init domain to hiccupd
+init_daemon_domain(hiccupd)
+
+# Allow hiccupd to use Binder IPC
+binder_use(hiccupd)
+
+# Allow apps to interact with hiccupd
+binder_call(hiccupd, platform_app)
+binder_call(platform_app, hiccupd)
+binder_call(hiccupd, system_app)
+binder_call(system_app, hiccupd)
+
+# Allow access to Permission Controller in System Server
+binder_call(hiccupd, system_server)
+
+# Mark hiccupd as a Binder service domain
+binder_service(hiccupd)
+
+# Allow hiccupd to be registered with service manager
+allow hiccupd hiccupd_service:service_manager add;
+
+# Allow hiccupd to execute commands
+allow hiccupd shell_exec:file rx_file_perms;
+allow hiccupd system_file:file rx_file_perms;
+
+# Allow hiccupd to set properties
+allow hiccupd hiccup_prop:property_service set;
+allow hiccupd property_socket:sock_file write;
+allow hiccupd init:unix_stream_socket connectto;
+
+#allow reading and writing log files
+allow hiccupd self:capability { dac_override };
+allow hiccupd hiccup_file:file rw_file_perms;
+allow hiccupd hiccup_file:file create_file_perms;
+allow hiccupd hiccup_file:dir rw_dir_perms;
+allow hiccupd hiccup_file:dir search;
+allow hiccupd cache_file:dir create_dir_perms;
+allow hiccupd cache_file:file create_file_perms;
+allow hiccupd cache_file:file rw_file_perms;
